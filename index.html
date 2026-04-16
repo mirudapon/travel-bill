@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="旅遊記帳">
+  <title>旅遊記帳</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 旅程列表頁 -->
+  <div id="page-trips" class="page active">
+    <header>
+      <h1>🧳 旅遊記帳</h1>
+      <p class="subtitle">以旅程為單位，輕鬆記錄每筆開銷</p>
+    </header>
+
+    <div class="summary-bar">
+      <div class="summary-item">
+        <span class="summary-label">旅程數</span>
+        <span id="total-trips" class="summary-value">0</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">總花費</span>
+        <span id="total-spent" class="summary-value">$0</span>
+      </div>
+    </div>
+
+    <div id="trip-list" class="trip-list"></div>
+
+    <button id="btn-add-trip" class="fab" title="新增旅程">＋</button>
+  </div>
+
+  <!-- 新增/編輯旅程 Modal -->
+  <div id="modal-trip" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modal-trip-title">新增旅程</h2>
+      <form id="form-trip">
+        <label>旅程名稱
+          <input type="text" id="trip-name" required placeholder="例：東京五日遊">
+        </label>
+        <label>開始日期
+          <input type="date" id="trip-start" required>
+        </label>
+        <label>結束日期
+          <input type="date" id="trip-end" required>
+        </label>
+        <label>預算（選填）
+          <input type="number" id="trip-budget" min="0" step="1" placeholder="0">
+        </label>
+        <label>幣別
+          <select id="trip-currency">
+            <option value="TWD">TWD 新台幣</option>
+            <option value="JPY">JPY 日圓</option>
+            <option value="USD">USD 美元</option>
+            <option value="EUR">EUR 歐元</option>
+            <option value="KRW">KRW 韓元</option>
+            <option value="THB">THB 泰銖</option>
+            <option value="GBP">GBP 英鎊</option>
+            <option value="CNY">CNY 人民幣</option>
+          </select>
+        </label>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="btn-cancel-trip">取消</button>
+          <button type="submit" class="btn-primary">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 旅程詳情頁 -->
+  <div id="page-detail" class="page">
+    <header class="detail-header">
+      <button id="btn-back" class="btn-back">← 返回</button>
+      <div class="detail-title-row">
+        <h1 id="detail-trip-name"></h1>
+        <div class="detail-actions">
+          <button id="btn-edit-trip" class="btn-icon" title="編輯旅程">✏️</button>
+          <button id="btn-delete-trip" class="btn-icon btn-danger" title="刪除旅程">🗑️</button>
+        </div>
+      </div>
+      <p id="detail-trip-dates" class="subtitle"></p>
+    </header>
+
+    <div class="detail-summary">
+      <div class="summary-item">
+        <span class="summary-label">預算</span>
+        <span id="detail-budget" class="summary-value">-</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">已花費</span>
+        <span id="detail-spent" class="summary-value">$0</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">剩餘</span>
+        <span id="detail-remaining" class="summary-value">-</span>
+      </div>
+    </div>
+
+    <!-- 進度條 -->
+    <div id="budget-progress-wrap" class="budget-progress-wrap hidden">
+      <div class="budget-progress-bar">
+        <div id="budget-progress" class="budget-progress"></div>
+      </div>
+      <span id="budget-percent" class="budget-percent"></span>
+    </div>
+
+    <!-- 分類統計 -->
+    <div class="category-stats">
+      <h3>分類統計</h3>
+      <div id="category-bars"></div>
+    </div>
+
+    <!-- 開銷列表 -->
+    <div class="expense-section">
+      <div class="expense-header">
+        <h3>開銷明細</h3>
+        <select id="filter-category" class="filter-select">
+          <option value="all">全部分類</option>
+        </select>
+      </div>
+      <div id="expense-list" class="expense-list"></div>
+    </div>
+
+    <button id="btn-add-expense" class="fab" title="新增開銷">＋</button>
+  </div>
+
+  <!-- 新增/編輯開銷 Modal -->
+  <div id="modal-expense" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modal-expense-title">新增開銷</h2>
+      <form id="form-expense">
+        <label>金額
+          <input type="number" id="expense-amount" required min="0" step="0.01" placeholder="0">
+        </label>
+        <label>分類
+          <select id="expense-category">
+            <option value="🍽️ 餐飲">🍽️ 餐飲</option>
+            <option value="🏨 住宿">🏨 住宿</option>
+            <option value="🚗 交通">🚗 交通</option>
+            <option value="🎡 景點門票">🎡 景點門票</option>
+            <option value="🛍️ 購物">🛍️ 購物</option>
+            <option value="🎭 娛樂">🎭 娛樂</option>
+            <option value="📱 通訊">📱 通訊</option>
+            <option value="💊 醫療">💊 醫療</option>
+            <option value="📦 其他">📦 其他</option>
+          </select>
+        </label>
+        <label>說明
+          <input type="text" id="expense-desc" placeholder="例：午餐拉麵" required>
+        </label>
+        <label>日期
+          <input type="date" id="expense-date" required>
+        </label>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="btn-cancel-expense">取消</button>
+          <button type="submit" class="btn-primary">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
